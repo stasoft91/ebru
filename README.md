@@ -28,7 +28,8 @@ Ebru previews paint with WebGL 2 and floating-point textures. For imported
 tracks, [Beat This!](https://github.com/CPJKU/beat_this) runs in a WebAssembly
 worker. The first analysis loads about 24 MB of model and runtime files from
 this site. Blue markers show tracked beats and downbeats. The editable grid
-fits a single tempo and four beats per bar. Use **½×** or **2×** to audition
+fits a single tempo and four beats per bar. When nearby waveform transients
+agree across the track, Ebru uses them to refine the grid. Use **½×** or **2×** to audition
 another interpretation while preserving scene times. Full HD rendering can
 take time.
 

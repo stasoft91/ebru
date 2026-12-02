@@ -140,6 +140,26 @@ export function fitGrid(beats, downbeats) {
   return {bpm:Math.round(60/period*1000)/1000,offset,drift,barAligned};
 }
 
+export function refineGrid(tracked, transients) {
+  const {beats,downbeats,grid}=tracked;
+  if(!grid || beats.length<8) return grid;
+  const matched=[];
+  let i=0;
+  for(const beat of beats){
+    while(i+1<transients.length && Math.abs(transients[i+1]-beat)<Math.abs(transients[i]-beat))i++;
+    const onset=transients[i];
+    // A model peak can lag a soft attack by a couple of 20 ms frames.
+    if(onset>=beat-.06 && onset<=beat+.04 && onset!==matched.at(-1))matched.push(onset);
+  }
+  // Use a fit only when nearby waveform attacks cover most tracked beats
+  // and span most of the song. This limits drift without locking to offbeats.
+  if(matched.length<Math.max(8,.7*beats.length) ||
+      matched.at(-1)-matched[0]<.75*(beats.at(-1)-beats[0]))return grid;
+  const refined=fitGrid(matched,downbeats);
+  if(!refined || Math.abs(refined.bpm/grid.bpm-1)>.02 || refined.drift>.025)return grid;
+  return {...refined,transientRefined:true};
+}
+
 export async function trackBeats(channels, sourceRate, progress, {runtime, modelBytes}={}) {
   const ort=runtime??await import('./vendor/ort.wasm.bundle.min.mjs');
   ort.env.wasm.numThreads=1;

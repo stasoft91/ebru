@@ -1,4 +1,4 @@
-import {trackBeats} from './beat-tracker.js';
+import {refineGrid,trackBeats} from './beat-tracker.js';
 
 self.onmessage = async ({data:{channels,rate,useModel}}) => {
   const length = channels[0].length, stride = Math.round(rate * .005), step = stride / rate;
@@ -105,7 +105,7 @@ self.onmessage = async ({data:{channels,rate,useModel}}) => {
   }
   const scale = Math.max(.001, bass.reduce((peak,n) => Math.max(peak,n),0));
   for (let i = 0; i < bass.length; i++) bass[i] /= scale;
-  let tracker='basic', beats=[], downbeats=[], drift, barAligned=false;
+  let tracker='basic', beats=[], downbeats=[], drift, barAligned=false, transientRefined=false;
   if(useModel && channels[0].length>=3*rate && scale>.001){
     try {
       self.postMessage({progress:'Loading Beat This! model…'});
@@ -113,13 +113,14 @@ self.onmessage = async ({data:{channels,rate,useModel}}) => {
         self.postMessage({progress:'Tracking beats · '+Math.round(fraction*100)+'%'});
       });
       ({beats,downbeats}=tracked);
-      tracker=tracked.grid?'beat-this':'uncertain';
-      if(tracked.grid)({bpm,offset,drift,barAligned}=tracked.grid);
+      const grid=refineGrid(tracked,transients);
+      tracker=grid?'beat-this':'uncertain';
+      if(grid)({bpm,offset,drift,barAligned,transientRefined=false}=grid);
     } catch(error) {
       console.warn('Beat This! unavailable:',error);
       tracker='fallback';
     }
   }
-  self.postMessage({bpm,offset,estimated,transients,bass,step,levels,tracker,beats,downbeats,drift,barAligned},
+  self.postMessage({bpm,offset,estimated,transients,bass,step,levels,tracker,beats,downbeats,drift,barAligned,transientRefined},
     [bass.buffer,transients.buffer,...levels.flatMap(l => [l.min.buffer,l.max.buffer])]);
 };

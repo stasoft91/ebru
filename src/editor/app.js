@@ -288,7 +288,8 @@ async function load(bufferPromise,name,isDemo=false) {
     status(reuse?'Project restored.':pending?'To restore the queued project, open '+pending.track+'.':
       (isDemo?'Demo rhythm · open your own audio to start.':
         metrics.tracker==='beat-this' ? 'Beat This! · '+metrics.beats.length+' detected beats · '+
-          (metrics.drift>.045?'Detected beats vary from the fixed grid.':'Zoom in to check alignment.') :
+          (metrics.drift>.045?'Detected beats vary from the fixed grid.':
+            metrics.transientRefined?'Grid refined against waveform transients.':'Zoom in to check alignment.') :
         metrics.tracker==='fallback' ? 'Beat This! unavailable. Showing a basic estimate.' :
         metrics.tracker==='uncertain' ? 'Beat This! found too few reliable beats. Check the basic grid or enter BPM.' :
         metrics.estimated?'Basic estimate · zoom in to check alignment.':'No clear pulse detected. Set BPM and offset manually.'));
