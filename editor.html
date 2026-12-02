@@ -37,6 +37,7 @@
     </div>
     <div class="grid-controls row">
       <label>BPM<input id="bpm" type="number" min="40" max="240" step="any"></label>
+      <div class="row"><button id="half-tempo" aria-label="Halve tempo">½×</button><button id="double-tempo" aria-label="Double tempo">2×</button></div>
       <label>Offset (ms)<input id="offset" type="number" min="-60000" max="60000" step=".01"></label>
       <button id="align">Align nearest beat</button>
       <label>Snap<select id="snap"><option value="1">Beat</option><option value="4">Bar (4 beats)</option><option value="0">Off</option></select></label>
@@ -45,7 +46,7 @@
     <canvas id="wave" tabindex="0" aria-label="Waveform. Click to seek. Use left and right arrows to move the playhead."></canvas>
     <div id="scene-strip" aria-label="Scene timeline"></div>
     <label class="scroll">View position<input id="pan" type="range" min="0" max="10000" value="0"></label>
-    <div class="legend row"><span class="original">Waveform</span><span class="bass">Bass</span><span class="transients">Transients</span><span class="beats">Beat grid</span><span class="contacts">Paint contact</span><output id="alignment"></output></div>
+    <div class="legend row"><span class="original">Waveform</span><span class="bass">Bass</span><span class="transients">Transients</span><span class="beats">Beat grid</span><span id="tracked-legend" class="tracked" hidden>Tracked beat / downbeat</span><span class="contacts">Paint contact</span><output id="alignment"></output></div>
   </section>
   <p id="status" role="status">Preparing demo audio…</p>
   <footer><a href="./third-party-notices.html">Third-party notices</a></footer>

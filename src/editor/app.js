@@ -240,14 +240,17 @@ function redraw() {
   }
   requestAnimationFrame(redraw);
 }
-function analyze(buffer) {
+function analyze(buffer,useModel) {
   const controller=new Worker(new URL('./analysis-worker.js',import.meta.url),{type:'module'});
   worker?.terminate();worker=controller;
   const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i).slice());
   return new Promise((resolve,reject)=>{
-    controller.onmessage=event=>resolve(event.data);
+    controller.onmessage=event=>{
+      if(event.data.progress) status(event.data.progress);
+      else resolve(event.data);
+    };
     controller.onerror=()=>reject(Error('Audio analysis failed.'));
-    controller.postMessage({channels,rate:buffer.sampleRate},channels.map(c=>c.buffer));
+    controller.postMessage({channels,rate:buffer.sampleRate,useModel},channels.map(c=>c.buffer));
   }).finally(()=>{controller.terminate();if(worker===controller)worker=undefined;});
 }
 function matches(p,buffer,name) {return p.track===name && Math.abs(p.duration-buffer.duration)<.02;}
@@ -256,7 +259,7 @@ async function load(bufferPromise,name,isDemo=false) {
   try {
     const next=await bufferPromise;
     if(next.duration<.03)throw Error('This audio is too short to analyze.');
-    const metrics=await analyze(next);
+    const metrics=await analyze(next,!isDemo);
     if(id!==loadId)return;
     const reuse=pending&&matches(pending,next,name), nextProject=reuse?pending:newProject(metrics,next.duration,name);
     if (reuse) pending=undefined;
@@ -268,6 +271,7 @@ async function load(bufferPromise,name,isDemo=false) {
     if(!reuse && !isDemo && next.duration<.05) nextProject.scenes[0].drops=0;
     audio=next;analysis=metrics;project=nextProject;selected=0;time=0;ended=false;
     $('track').textContent=name;
+    $('tracked-legend').hidden=!metrics.beats.length;
     score=compileScore(project,analysis);
     if(!previewFailure) {
       try {
@@ -282,7 +286,12 @@ async function load(bufferPromise,name,isDemo=false) {
 
     syncGrid();refreshInspector();changeView(0,project.duration);
     status(reuse?'Project restored.':pending?'To restore the queued project, open '+pending.track+'.':
-      (isDemo?'Demo rhythm · open your own audio to start.':metrics.estimated?'Tempo and offset estimated. Zoom in to check alignment.':'No clear pulse detected. Set BPM and offset manually.'));
+      (isDemo?'Demo rhythm · open your own audio to start.':
+        metrics.tracker==='beat-this' ? 'Beat This! · '+metrics.beats.length+' detected beats · '+
+          (metrics.drift>.045?'Detected beats vary from the fixed grid.':'Zoom in to check alignment.') :
+        metrics.tracker==='fallback' ? 'Beat This! unavailable. Showing a basic estimate.' :
+        metrics.tracker==='uncertain' ? 'Beat This! found too few reliable beats. Check the basic grid or enter BPM.' :
+        metrics.estimated?'Basic estimate · zoom in to check alignment.':'No clear pulse detected. Set BPM and offset manually.'));
   } catch (error) {if(id===loadId)status(error.message);}
   finally {if(id===loadId)busy(false);}
 }
@@ -319,6 +328,18 @@ for (const [id,field] of Object.entries(fields)) $(id).onchange=()=>{
 };
 $('bpm').onchange=()=>updateGrid(Number($('bpm').value),project.offset);
 $('offset').onchange=()=>updateGrid(project.bpm,Number($('offset').value)/1000);
+function changeTempoOctave(factor) {
+  const bpm=project.bpm*factor;
+  if(bpm<40||bpm>240){status('The tempo grid supports 40–240 BPM.');return;}
+  const candidate={...project,bpm,scenes:project.scenes.map(scene=>({...scene,beat:scene.beat*factor}))};
+  try {validateProject(candidate);}
+  catch(error) {status(error.message);return;}
+  project=candidate;
+  syncGrid(); rebuild();
+  status('Tempo grid set to '+bpm.toFixed(2)+' BPM. Scene times preserved.');
+}
+$('half-tempo').onclick=()=>changeTempoOctave(.5);
+$('double-tempo').onclick=()=>changeTempoOctave(2);
 $('align').onclick=()=>{
   const beat=timeAt(project,Math.round(beatAt(project,now()))), transient=closestTransient(beat,.12);
   if(transient===undefined){status('Zoom or seek to a beat with a nearby transient.');return;}

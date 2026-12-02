@@ -2,9 +2,19 @@
 
 [Open Ebru on GitHub Pages](https://stasoft91.github.io/ebru/)
 
-Ebru is a browser studio for turning music into animated marbling. Open the
-synthesized demo or drop in a local audio file. Audio analysis, simulation, and
-encoding run on your device.
+Ebru is a showcase for turning music into animated marbling. The browser demo
+lets you try the timing and paint tools with your own audio. Analysis,
+simulation, and encoding run on your device.
+
+The main use for this repo is as a starting point for a creative coding agent.
+Give it the repo, a track, and a brief. Ask it to make something genuinely fun
+to watch at the best quality your machine can render. It can change the engine,
+choreography, and export pipeline to suit the piece.
+
+> Use Ebru as a starting point. Make an inventive marbling video for this track.
+> Check the beat grid against the waveform, choreograph the drops and combs
+> around the music, and make the transitions part of the performance. Preview
+> strong moments first, then render at the best quality this machine can manage.
 
 - Zoom from the entire track to individual samples. Compare the editable beat
   grid with waveform transients and read the timing difference in milliseconds.
@@ -14,8 +24,13 @@ encoding run on your device.
 - Export up to 15 seconds with audio in draft or Full HD. The browser chooses
   MP4 or WebM according to the encoders available.
 
-Ebru previews paint with WebGL 2 and floating-point textures. The beat editor
-uses one tempo and four beats per bar. Full HD rendering can take time.
+Ebru previews paint with WebGL 2 and floating-point textures. For imported
+tracks, [Beat This!](https://github.com/CPJKU/beat_this) runs in a WebAssembly
+worker. The first analysis loads about 24 MB of model and runtime files from
+this site. Blue markers show tracked beats and downbeats. The editable grid
+fits a single tempo and four beats per bar. Use **½×** or **2×** to audition
+another interpretation while preserving scene times. Full HD rendering can
+take time.
 
 ## Run locally
 
@@ -38,5 +53,6 @@ build in `dist/pages`. Update the launch link above for your fork.
 
 ## Third-party software
 
-Ebru bundles Mediabunny under MPL 2.0. See the
-[license and exact source download](third-party-notices.html).
+Ebru bundles Mediabunny under MPL 2.0, Beat This! under MIT, and ONNX Runtime
+Web under MIT. See [third-party notices](third-party-notices.html) for license
+texts and source links.

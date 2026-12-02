@@ -64,6 +64,9 @@ export function drawWave(canvas, buffer, analysis, project, view, drops) {
     ctx.fillRect(px,height-4,1,4);
     ctx.fillText(t.toFixed(digits)+' s',px+4,height-14);
   }
+  ctx.fillStyle='#73cdf7';
+  for(const time of analysis.beats??[]) if(time>=left&&time<=left+span)ctx.fillRect(x(time)-1,3,2,10);
+  for(const time of analysis.downbeats??[]) if(time>=left&&time<=left+span)ctx.fillRect(x(time)-2,3,4,16);
   ctx.fillStyle='#f98eac';
   for (const {contact} of drops) {
     const time=contact/60;
