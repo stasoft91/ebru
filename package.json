@@ -1,0 +1,12 @@
+{
+  "name": "ebru",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:pages": "node scripts/build-pages.mjs"
+  },
+  "dependencies": {
+    "mediabunny": "1.66.5"
+  }
+}

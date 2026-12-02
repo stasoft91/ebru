@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebru · Marbling Studio</title>
+<link rel="stylesheet" href="./src/editor/style.css">
+</head>
+<body>
+<header>
+  <div><span class="brand">EBRU</span><span class="subtitle">Marbling Studio</span></div>
+  <div class="row"><button id="demo">Demo</button><button id="open-project">Open project</button><button id="save">Save project</button><label class="button accent">Open audio<input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg"></label></div>
+</header>
+<main>
+  <div class="workspace">
+    <section class="stage" aria-label="Marbling preview">
+      <div id="surface"><p>Preparing the bath…</p></div>
+      <div class="stage-foot row"><div class="row"><strong id="track">Demo</strong><small id="catchup" hidden></small></div><button id="export">Export clip</button></div>
+    </section>
+    <section class="inspector" aria-labelledby="scene-heading">
+      <h1 id="scene-heading">Scene</h1>
+      <label>Scene name<input id="scene-name" maxlength="60"></label>
+      <label>Movement<select id="movement"><option value="rings">Concentric drops</option><option value="cross">Comb</option><option value="spiral">Spiral</option><option value="feather">Feather</option><option value="settle">Settle</option></select></label>
+      <label>Palette<select id="palette"></select></label>
+      <div class="swatches" id="swatches" aria-hidden="true"></div>
+      <div class="pair">
+        <label>Intensity (%)<input id="intensity" type="number" min="0" max="100" step="5"></label>
+        <label>Transition (beats)<input id="transition" type="number" min="0" max="16" step=".5"></label>
+      </div>
+      <label>Paint drops<select id="drops"><option value="0">Off</option><option value="1">Every beat</option><option value="2">Every 2 beats</option><option value="4">Every 4 beats</option></select></label>
+      <div class="row"><button id="split">Split at playhead</button><button id="merge">Merge left</button></div>
+    </section>
+  </div>
+  <section class="timing" aria-labelledby="timing-heading">
+    <div class="timing-head row"><h2 id="timing-heading">Timeline</h2>
+      <div class="row"><button id="play">Play</button><label class="check">Loop<select id="loop"><option value="off">Off</option><option value="scene">Selected scene</option><option value="transition">Into selected scene</option></select></label><label class="check"><input id="click" type="checkbox"> Metronome</label><label class="check"><input id="paint" type="checkbox" checked> Live paint</label></div>
+      <output id="clock">0.000 s</output>
+    </div>
+    <div class="grid-controls row">
+      <label>BPM<input id="bpm" type="number" min="40" max="240" step="any"></label>
+      <label>Offset (ms)<input id="offset" type="number" min="-60000" max="60000" step=".01"></label>
+      <button id="align">Align nearest beat</button>
+      <label>Snap<select id="snap"><option value="1">Beat</option><option value="4">Bar (4 beats)</option><option value="0">Off</option></select></label>
+      <div class="row zoom"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+    </div>
+    <canvas id="wave" tabindex="0" aria-label="Waveform. Click to seek. Use left and right arrows to move the playhead."></canvas>
+    <div id="scene-strip" aria-label="Scene timeline"></div>
+    <label class="scroll">View position<input id="pan" type="range" min="0" max="10000" value="0"></label>
+    <div class="legend row"><span class="original">Waveform</span><span class="bass">Bass</span><span class="transients">Transients</span><span class="beats">Beat grid</span><span class="contacts">Paint contact</span><output id="alignment"></output></div>
+  </section>
+  <p id="status" role="status">Preparing demo audio…</p>
+  <footer><a href="./third-party-notices.html">Third-party notices</a></footer>
+</main>
+<input id="project-file" type="file" hidden accept=".json,application/json">
+<dialog id="export-dialog">
+  <form id="export-form">
+    <h2>Export clip</h2>
+    <p>Starts at the playhead and includes the original audio.</p>
+    <label>Length (seconds)<input id="clip-length" type="number" min="1" max="15" value="5" required></label>
+    <label>Resolution<select id="clip-size"><option value="640">Draft · 640 × 360</option><option value="1920">Full HD · 1920 × 1080</option></select></label>
+    <div class="row"><button type="button" id="cancel-export">Close</button><button class="accent" id="start-export">Render clip</button></div>
+    <p id="export-status" role="status"></p>
+  </form>
+</dialog>
+<script type="module" src="./src/editor/app.js"></script>
+</body>
+</html>
