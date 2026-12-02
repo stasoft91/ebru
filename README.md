@@ -33,6 +33,20 @@ agree across the track, Ebru uses them to refine the grid. Use **½×** or **2×
 another interpretation while preserving scene times. Full HD rendering can
 take time.
 
+## Screenshots
+
+**Studio overview** · Paint preview, scene settings, and the full beat grid.
+
+![Ebru studio with concentric paint, scene settings, and a full-track waveform](docs/screenshots/studio.jpg)
+
+**Beat alignment** · Zoomed in on a single attack at the playhead.
+
+![Zoomed waveform at a kick attack with BPM and beat offset controls](docs/screenshots/beat-alignment.jpg)
+
+**Spiral bloom** · Later in the demo, the spiral stylus draws the existing paint into new shapes.
+
+![Spiral bloom scene with curled ribbons of red, cyan, yellow, and indigo paint](docs/screenshots/spiral-scene.jpg)
+
 ## Run locally
 
 With Node.js 22 or newer and Python 3:
