@@ -32,7 +32,8 @@ Open [the local studio](http://127.0.0.1:4173/).
 ## Deploy a fork
 
 In **Settings → Pages**, select **GitHub Actions** as the source. Then run
-**Publish Ebru studio** from the Actions tab. The workflow publishes the static
+**Publish Ebru studio** from the Actions tab. Later pushes to `main` also
+publish automatically. The workflow publishes the static
 build in `dist/pages`. Update the launch link above for your fork.
 
 ## Third-party software
